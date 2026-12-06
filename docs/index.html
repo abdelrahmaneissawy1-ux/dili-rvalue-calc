@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>dili-rvalue-calc | Clinical DILI &amp; DIKI Phenotyping Calculator</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #0f4c81;
+      --primary-hover: #0b3961;
+      --ok-bg: #ecfdf5;
+      --ok-text: #065f46;
+      --warn-bg: #fffbeb;
+      --warn-text: #92400e;
+      --err-bg: #fef2f2;
+      --err-text: #991b1b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 1.25rem 1.5rem;
+    }
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 1.25rem 1.5rem 3rem;
+    }
+    .header-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+    h1 { margin: 0; font-size: 1.35rem; color: var(--primary); }
+    .subtitle { margin: 0.25rem 0 0; font-size: 0.9rem; color: var(--muted); }
+    .badges { display: flex; gap: 0.5rem; flex-wrap: wrap; font-size: 0.8rem; }
+    .pill {
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #f1f5f9;
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .pill.privacy { background: var(--ok-bg); color: var(--ok-text); border-color: #a7f3d0; }
+    .tabs {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1.25rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.5rem;
+    }
+    .tab-btn {
+      padding: 0.5rem 1rem;
+      border: 1px solid transparent;
+      border-radius: 0.5rem;
+      background: transparent;
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .card h2 { margin: 0 0 0.85rem; font-size: 1.05rem; }
+    .presets { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+    .btn {
+      padding: 0.5rem 0.9rem;
+      border-radius: 0.45rem;
+      border: 1px solid var(--border);
+      background: #fff;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .btn:hover { background: #f1f5f9; }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 0.75rem;
+    }
+    label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--muted); }
+    input, select {
+      width: 100%;
+      margin-top: 0.25rem;
+      padding: 0.45rem 0.6rem;
+      border: 1px solid var(--border);
+      border-radius: 0.4rem;
+      font-size: 0.9rem;
+    }
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 0.85rem;
+    }
+    .metric-box {
+      border: 1px solid var(--border);
+      border-radius: 0.6rem;
+      padding: 0.9rem;
+      background: #fcfdff;
+    }
+    .metric-label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
+    .metric-val { font-size: 1.25rem; font-weight: 700; margin: 0.2rem 0; }
+    .status-tag {
+      display: inline-block;
+      padding: 0.15rem 0.5rem;
+      border-radius: 0.35rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .tag-ok { background: var(--ok-bg); color: var(--ok-text); }
+    .tag-warn { background: var(--warn-bg); color: var(--warn-text); }
+    .tag-err { background: var(--err-bg); color: var(--err-text); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th, td { text-align: left; padding: 0.55rem 0.65rem; border-bottom: 1px solid var(--border); }
+    th { background: #f8fafc; color: var(--muted); font-weight: 600; }
+    .table-wrap { overflow-x: auto; }
+    .footer-note { font-size: 0.8rem; color: var(--muted); margin-top: 1.5rem; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div>
+        <h1>dili-rvalue-calc</h1>
+        <p class="subtitle">Clinical DILI (R / nR / Hy's Law), KDIGO DIKI Staging, 2021 CKD-EPI &amp; Regimen Burden</p>
+      </div>
+      <div class="badges">
+        <span class="pill privacy">100% Client-Side (No Patient Data Uploaded)</span>
+        <a class="pill" href="https://doi.org/10.5281/zenodo.24881932" target="_blank" rel="noopener">DOI: 10.5281/zenodo.24881932</a>
+        <a class="pill" href="https://github.com/abdelrahmaneissawy1-ux/dili-rvalue-calc" target="_blank" rel="noopener">GitHub Repository</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('single', this)">Single Patient Calculator</button>
+      <button class="tab-btn" onclick="switchTab('cohort', this)">Batch Inpatient CSV Cohort</button>
+    </div>
+
+    <section id="tab-single">
+      <div class="card">
+        <h2>Clinical Presets (1-Click Demo Cases)</h2>
+        <div class="presets">
+          <button class="btn" onclick="loadPreset('hys')">Case 1: Anti-TB Hepatocellular Hy's Law</button>
+          <button class="btn" onclick="loadPreset('divergence')">Case 2: FDA vs. Robles-Diaz nR Divergence</button>
+          <button class="btn" onclick="loadPreset('triple')">Case 3: Triple-Whammy KDIGO Stage 2 AKI</button>
+          <button class="btn" onclick="loadPreset('vanc')">Case 4: Vancomycin + Pip-Tazo Combined DILI/DIKI</button>
+        </div>
+
+        <h2>Hepatic, Renal &amp; Anthropometric Parameters</h2>
+        <div class="grid">
+          <label>ALT (U/L)<input type="number" step="any" id="alt" value="560" oninput="computeSingle()" /></label>
+          <label>ALT ULN (U/L)<input type="number" step="any" id="alt_uln" value="40" oninput="computeSingle()" /></label>
+          <label>ALP (U/L)<input type="number" step="any" id="alp" value="144" oninput="computeSingle()" /></label>
+          <label>ALP ULN (U/L)<input type="number" step="any" id="alp_uln" value="120" oninput="computeSingle()" /></label>
+          <label>AST (U/L, optional)<input type="number" step="any" id="ast" value="440" oninput="computeSingle()" /></label>
+          <label>AST ULN (U/L)<input type="number" step="any" id="ast_uln" value="40" oninput="computeSingle()" /></label>
+          <label>Total Bilirubin<input type="number" step="any" id="tbl" value="3.6" oninput="computeSingle()" /></label>
+          <label>TBL ULN<input type="number" step="any" id="tbl_uln" value="1.2" oninput="computeSingle()" /></label>
+          <label>Baseline SCr (mg/dL)<input type="number" step="any" id="scr_base" value="0.90" oninput="computeSingle()" /></label>
+          <label>Current SCr (mg/dL)<input type="number" step="any" id="scr_cur" value="0.95" oninput="computeSingle()" /></label>
+          <label>SCr Rise Window
+            <select id="within_48h" onchange="computeSingle()">
+              <option value="true">Within 48 hours</option>
+              <option value="false">48 hours to 7 days</option>
+            </select>
+          </label>
+          <label>Age (years, &ge;18)<input type="number" step="any" id="age" value="46" oninput="computeSingle()" /></label>
+          <label>Biological Sex
+            <select id="sex" onchange="computeSingle()">
+              <option value="M">Male</option>
+              <option value="F">Female</option>
+            </select>
+          </label>
+          <label>Weight (kg)<input type="number" step="any" id="weight" value="78" oninput="computeSingle()" /></label>
+          <label>Height (cm)<input type="number" step="any" id="height" value="176" oninput="computeSingle()" /></label>
+        </div>
+
+        <div style="margin-top: 0.85rem;">
+          <label>Concomitant Medications (comma or semicolon separated)
+            <input type="text" id="meds" value="isoniazid, rifampicin, pyrazinamide" oninput="computeSingle()" />
+          </label>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Biochemical Phenotyping &amp; Regimen Assessment</h2>
+        <div class="metrics-grid" id="single-output"></div>
+      </div>
+    </section>
+
+    <section id="tab-cohort" class="hidden">
+      <div class="card">
+        <h2>Batch Inpatient Cohort Annotation (CSV)</h2>
+        <p style="font-size:0.9rem;color:var(--muted);margin-top:0;">
+          Upload a CSV containing columns <code>patient_id,age,sex,weight_kg,height_cm,alt,alt_uln,alp,alp_uln,ast,ast_uln,tbl,tbl_uln,scr_baseline,scr_current,within_48h,medications</code>.
+        </p>
+        <div class="presets">
+          <input type="file" id="csv-file" accept=".csv" onchange="handleCsvUpload(event)" style="max-width:300px;" />
+          <button class="btn" onclick="runDemoCohort()">Load Built-in 6-Patient Sample Cohort</button>
+          <button class="btn btn-primary hidden" id="download-csv-btn" onclick="downloadAnnotatedCsv()">Download Annotated CSV</button>
+        </div>
+        <div id="cohort-summary" style="margin-top:1rem;"></div>
+        <div class="table-wrap" id="cohort-table" style="margin-top:1rem;"></div>
+      </div>
+    </section>
+
+    <p class="footer-note">
+      <strong>Research &amp; Educational Use Only:</strong> Implements EASL (2019), ACG (2021), FDA (2009), Robles-Diaz et al. (2014), KDIGO AKI (2012), Inker et al. 2021 CKD-EPI, Cockcroft-Gault (1976), Lapi et al. (2013), and Miano et al. (2022). Created by Abdelrahman Ibrahim Eissawy (Alamein International University).
+    </p>
+  </main>
+
+  <script>
+    const CAT_A = new Set(["acetaminophen","amiodarone","amoxicillin-clavulanate","atorvastatin","azathioprine","carbamazepine","diclofenac","isoniazid","methotrexate","nitrofurantoin","phenytoin","propylthiouracil","pyrazinamide","rifampicin","sulfamethoxazole-trimethoprim","valproate"]);
+    const CAT_B = new Set(["allopurinol","ceftriaxone","ciprofloxacin","fluconazole","ibuprofen","itraconazole","levofloxacin","losartan","naproxen","sertraline","voriconazole"]);
+    const DIRECT_NEPHRO = new Set(["acyclovir","amikacin","amphotericin-b","cisplatin","colistin","cyclosporine","gentamicin","piperacillin-tazobactam","polymyxin-b","radiocontrast","sulfamethoxazole-trimethoprim","tacrolimus","tenofovir","tobramycin","vancomycin"]);
+    const NSAIDS = new Set(["celecoxib","diclofenac","ibuprofen","indomethacin","ketorolac","meloxicam","naproxen"]);
+    const RAAS = new Set(["candesartan","captopril","enalapril","irbesartan","lisinopril","losartan","olmesartan","perindopril","ramipril","telmisartan","valsartan"]);
+    const DIURETICS = new Set(["bumetanide","chlorthalidone","furosemide","hydrochlorothiazide","indapamide","spironolactone","torsemide"]);
+    const AMINO = new Set(["amikacin","gentamicin","tobramycin"]);
+    const ANTI_TB = new Set(["isoniazid","pyrazinamide","rifampicin"]);
+    const SYN = {"paracetamol":"acetaminophen","apap":"acetaminophen","co-amoxiclav":"amoxicillin-clavulanate","augmentin":"amoxicillin-clavulanate","tmp-smx":"sulfamethoxazole-trimethoprim","co-trimoxazole":"sulfamethoxazole-trimethoprim","bactrim":"sulfamethoxazole-trimethoprim","pip-tazo":"piperacillin-tazobactam","zosyn":"piperacillin-tazobactam","tazocin":"piperacillin-tazobactam","rifampin":"rifampicin","valproic-acid":"valproate","hctz":"hydrochlorothiazide","amphotericin b":"amphotericin-b"};
+
+    function normDrug(s) {
+      const k = s.trim().toLowerCase().replace(/_/g, " ").split(/\s+/).join("-");
+      return SYN[k] || SYN[s.trim().toLowerCase()] || k;
+    }
+
+    function classifyR(r) {
+      if (r >= 5.0) return "Hepatocellular";
+      if (r <= 2.0) return "Cholestatic";
+      return "Mixed";
+    }
+
+    function evalPatient(p) {
+      const out = {};
+      if (p.alt != null && p.alt_uln > 0 && p.alp > 0 && p.alp_uln > 0) {
+        const altR = +(p.alt / p.alt_uln).toFixed(9);
+        const alpR = +(p.alp / p.alp_uln).toFixed(9);
+        const r = +(altR / alpR).toFixed(9);
+        const astR = (p.ast != null && p.ast_uln > 0) ? +(p.ast / p.ast_uln).toFixed(9) : null;
+        const nr = astR != null ? +(Math.max(altR, astR) / alpR).toFixed(9) : null;
+        const tblR = (p.tbl != null && p.tbl_uln > 0) ? +(p.tbl / p.tbl_uln).toFixed(9) : null;
+        const meets = altR >= 5.0 || alpR >= 2.0 || (altR >= 3.0 && tblR != null && tblR > 2.0);
+        const t3x = altR >= 3.0 || (astR != null && astR >= 3.0);
+        const b2x = tblR != null && tblR > 2.0;
+        out.r_value = +r.toFixed(3);
+        out.pattern = classifyR(r);
+        out.nr_value = nr != null ? +nr.toFixed(3) : null;
+        out.nr_pattern = nr != null ? classifyR(nr) : null;
+        out.meets_dili = meets;
+        out.fda_hys = Boolean(t3x && b2x && alpR < 2.0);
+        out.nr_hys = Boolean(t3x && b2x && (nr != null ? nr : r) >= 5.0);
+      }
+      if (p.scr_cur > 0 && p.scr_base > 0) {
+        const ratio = +(p.scr_cur / p.scr_base).toFixed(9);
+        const delta = +(p.scr_cur - p.scr_base).toFixed(9);
+        const d48 = p.within_48h ? delta : 0;
+        let stage = 0;
+        if (ratio >= 3.0 || (p.scr_cur >= 4.0 && (d48 >= 0.3 || ratio >= 1.5))) stage = 3;
+        else if (ratio >= 2.0) stage = 2;
+        else if (ratio >= 1.5 || d48 >= 0.3) stage = 1;
+        out.scr_ratio = +ratio.toFixed(3);
+        out.kdigo_stage = stage;
+      }
+      if (p.scr_cur > 0 && p.age >= 18 && p.sex) {
+        const isF = p.sex.toUpperCase().startsWith("F");
+        const k = isF ? 0.7 : 0.9;
+        const a = isF ? -0.241 : -0.302;
+        const mult = isF ? 1.012 : 1.0;
+        const sk = p.scr_cur / k;
+        const egfr = 142.0 * Math.pow(Math.min(sk, 1), a) * Math.pow(Math.max(sk, 1), -1.200) * Math.pow(0.9938, p.age) * mult;
+        out.egfr_2021 = +egfr.toFixed(2);
+        if (p.weight > 0) {
+          let cg = ((140 - p.age) * p.weight) / (72 * p.scr_cur);
+          if (isF) cg *= 0.85;
+          out.cg_crcl = +cg.toFixed(2);
+        }
+        if (p.weight > 0 && p.height > 0) {
+          const bsa = Math.sqrt((p.height * p.weight) / 3600);
+          out.deindexed_egfr = +(egfr * (bsa / 1.73)).toFixed(2);
+        }
+      }
+      const meds = Array.from(new Set((p.meds || "").replace(/;/g, ",").split(",").map(s => s.trim()).filter(Boolean).map(normDrug))).sort();
+      const hep = meds.filter(m => CAT_A.has(m) || CAT_B.has(m));
+      const neph = meds.filter(m => DIRECT_NEPHRO.has(m) || NSAIDS.has(m) || RAAS.has(m) || DIURETICS.has(m));
+      const flags = [];
+      const hasN = meds.some(m => NSAIDS.has(m));
+      const hasR = meds.some(m => RAAS.has(m));
+      const hasD = meds.some(m => DIURETICS.has(m));
+      if (hasN && hasR && hasD) flags.push("Triple Whammy AKI Risk (NSAID + RAAS + Diuretic)");
+      else if (hasN && (hasR || hasD)) flags.push("Dual Hemodynamic Nephrotoxic Pair");
+      if (meds.includes("vancomycin") && meds.includes("piperacillin-tazobactam")) flags.push("Vancomycin + Pip-Tazo (Consider Cystatin C to rule out OAT1/3 pseudonephrotoxicity)");
+      if (meds.includes("vancomycin") && meds.some(m => AMINO.has(m))) flags.push("Vancomycin + Aminoglycoside Synergy");
+      if (meds.filter(m => ANTI_TB.has(m)).length >= 2) flags.push("Combined Anti-TB Hepatotoxicity Synergy");
+      out.hep_count = hep.length;
+      out.neph_count = neph.length;
+      out.flags = flags;
+      return out;
+    }
+
+    function numVal(id) {
+      const v = document.getElementById(id).value.trim();
+      return v === "" ? null : parseFloat(v);
+    }
+
+    function computeSingle() {
+      const res = evalPatient({
+        alt: numVal("alt"), alt_uln: numVal("alt_uln"),
+        alp: numVal("alp"), alp_uln: numVal("alp_uln"),
+        ast: numVal("ast"), ast_uln: numVal("ast_uln"),
+        tbl: numVal("tbl"), tbl_uln: numVal("tbl_uln"),
+        scr_base: numVal("scr_base"), scr_cur: numVal("scr_cur"),
+        within_48h: document.getElementById("within_48h").value === "true",
+        age: numVal("age"), sex: document.getElementById("sex").value,
+        weight: numVal("weight"), height: numVal("height"),
+        meds: document.getElementById("meds").value
+      });
+      const el = document.getElementById("single-output");
+      const hysTag = res.fda_hys
+        ? '<span class="status-tag tag-err">FDA Hy\'s Law Positive</span>'
+        : '<span class="status-tag tag-ok">FDA Hy\'s Law Negative</span>';
+      const nrHysTag = res.nr_hys
+        ? '<span class="status-tag tag-err">nR-Hy\'s Law Positive</span>'
+        : '<span class="status-tag tag-ok">nR-Hy\'s Law Negative</span>';
+      const akiClass = res.kdigo_stage >= 2 ? "tag-err" : (res.kdigo_stage === 1 ? "tag-warn" : "tag-ok");
+      el.innerHTML = `
+        <div class="metric-box">
+          <div class="metric-label">Standard R-Value (EASL / ACG)</div>
+          <div class="metric-val">${res.r_value ?? "N/A"} (${res.pattern ?? "-"})</div>
+          <span class="status-tag ${res.meets_dili ? 'tag-warn' : 'tag-ok'}">
+            EASL DILI Threshold: ${res.meets_dili ? "Met" : "Not Met"}
+          </span>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">Robles-Diaz nR &amp; Hy's Law</div>
+          <div class="metric-val">nR: ${res.nr_value ?? "N/A"} (${res.nr_pattern ?? "-"})</div>
+          <div style="display:flex;gap:0.35rem;flex-wrap:wrap;margin-top:0.25rem;">${hysTag} ${nrHysTag}</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">KDIGO 2012 AKI / DIKI Stage</div>
+          <div class="metric-val">Stage ${res.kdigo_stage ?? "N/A"} (SCr ${res.scr_ratio ?? "-"}x)</div>
+          <span class="status-tag ${akiClass}">${res.kdigo_stage > 0 ? "Acute Kidney Injury Detected" : "No KDIGO AKI"}</span>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">Adult Renal Filtration</div>
+          <div class="metric-val">${res.egfr_2021 ?? "-"} <span style="font-size:0.8rem;font-weight:400;">mL/min/1.73m&sup2;</span></div>
+          <div style="font-size:0.82rem;color:var(--muted);">
+            Cockcroft-Gault: <strong>${res.cg_crcl ?? "-"}</strong> mL/min · De-indexed CKD-EPI: <strong>${res.deindexed_egfr ?? "-"}</strong> mL/min
+          </div>
+        </div>
+        <div class="metric-box" style="grid-column: 1 / -1;">
+          <div class="metric-label">Regimen Hepatotoxin / Nephrotoxin Burden</div>
+          <div style="margin-top:0.3rem;font-size:0.92rem;">
+            <strong>LiverTox Cat A/B Agents:</strong> ${res.hep_count} &nbsp;|&nbsp;
+            <strong>Nephrotoxic / Hemodynamic Agents:</strong> ${res.neph_count}
+          </div>
+          <div style="margin-top:0.4rem;display:flex;gap:0.4rem;flex-wrap:wrap;">
+            ${res.flags.length ? res.flags.map(f => `<span class="status-tag tag-warn">${f}</span>`).join("") : '<span class="status-tag tag-ok">No High-Risk Synergistic Flags</span>'}
+          </div>
+        </div>
+      `;
+    }
+
+    function loadPreset(name) {
+      const presets = {
+        hys: {alt:560,alt_uln:40,alp:144,alp_uln:120,ast:440,ast_uln:40,tbl:3.6,tbl_uln:1.2,scr_base:0.9,scr_cur:0.95,age:46,sex:"M",weight:78,height:176,meds:"isoniazid, rifampicin, pyrazinamide"},
+        divergence: {alt:160,alt_uln:40,alp:252,alp_uln:120,ast:480,ast_uln:40,tbl:3.0,tbl_uln:1.2,scr_base:0.8,scr_cur:0.88,age:54,sex:"F",weight:68,height:162,meds:"valproate, paracetamol"},
+        triple: {alt:28,alt_uln:40,alp:96,alp_uln:120,ast:26,ast_uln:40,tbl:0.8,tbl_uln:1.2,scr_base:0.85,scr_cur:2.05,age:69,sex:"F",weight:72,height:160,meds:"ibuprofen, ramipril, furosemide"},
+        vanc: {alt:220,alt_uln:40,alp:216,alp_uln:120,ast:190,ast_uln:40,tbl:1.8,tbl_uln:1.2,scr_base:1.0,scr_cur:1.65,age:58,sex:"M",weight:82,height:178,meds:"vancomycin, tazocin, fluconazole"}
+      };
+      const p = presets[name];
+      Object.keys(p).forEach(k => { document.getElementById(k).value = p[k]; });
+      computeSingle();
+    }
+
+    function switchTab(tab, btn) {
+      document.getElementById("tab-single").classList.toggle("hidden", tab !== "single");
+      document.getElementById("tab-cohort").classList.toggle("hidden", tab !== "cohort");
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+    }
+
+    let lastCohortCsv = "";
+    const SAMPLE_CSV = `patient_id,age,sex,weight_kg,height_cm,alt,alt_uln,alp,alp_uln,ast,ast_uln,tbl,tbl_uln,scr_baseline,scr_current,within_48h,medications
+PT-001,46,M,78,176,560,40,144,120,440,40,3.6,1.2,0.90,0.95,true,isoniazid;rifampicin;pyrazinamide
+PT-002,54,F,68,162,160,40,252,120,480,40,3.0,1.2,0.80,0.88,true,valproate;paracetamol
+PT-003,63,M,84,174,92,40,420,120,78,40,4.2,1.2,1.00,1.08,true,augmentin
+PT-004,69,F,72,160,28,40,96,120,26,40,0.8,1.2,0.85,2.05,true,ibuprofen;ramipril;furosemide
+PT-005,58,M,82,178,220,40,216,120,190,40,1.8,1.2,1.00,1.65,true,vancomycin;tazocin;fluconazole
+PT-006,41,F,64,165,24,40,80,120,22,40,0.7,1.2,0.75,0.78,true,amlodipine`;
+
+    function parseCsvText(text) {
+      const lines = text.trim().split(/\r?\n/);
+      const headers = lines[0].split(",").map(h => h.trim());
+      return lines.slice(1).filter(Boolean).map(line => {
+        const vals = line.split(",");
+        const obj = {};
+        headers.forEach((h, i) => { obj[h] = (vals[i] || "").trim(); });
+        return obj;
+      });
+    }
+
+    function processCohortText(text) {
+      const rows = parseCsvText(text);
+      const outRows = [];
+      let diliCases = 0, akiCases = 0, fdaHys = 0, nrHys = 0;
+      let html = `<table><thead><tr><th>Patient</th><th>R (Pattern)</th><th>nR</th><th>FDA / nR Hy's</th><th>KDIGO AKI</th><th>2021 eGFR / CG</th><th>Flags</th></tr></thead><tbody>`;
+      rows.forEach(r => {
+        const num = k => r[k] === "" || r[k] == null ? null : parseFloat(r[k]);
+        const ev = evalPatient({
+          alt:num("alt"), alt_uln:num("alt_uln"), alp:num("alp"), alp_uln:num("alp_uln"),
+          ast:num("ast"), ast_uln:num("ast_uln"), tbl:num("tbl"), tbl_uln:num("tbl_uln"),
+          scr_base:num("scr_baseline"), scr_cur:num("scr_current"),
+          within_48h: (r.within_48h || "true").toLowerCase() !== "false",
+          age:num("age"), sex:r.sex || "M", weight:num("weight_kg"), height:num("height_cm"),
+          meds:r.medications || ""
+        });
+        if (ev.meets_dili) diliCases++;
+        if (ev.kdigo_stage > 0) akiCases++;
+        if (ev.fda_hys) fdaHys++;
+        if (ev.nr_hys) nrHys++;
+        outRows.push({...r, r_value:ev.r_value??"", pattern:ev.pattern??"", nr_value:ev.nr_value??"", fda_hys_law:ev.fda_hys??"", nr_hys_law:ev.nr_hys??"", kdigo_stage:ev.kdigo_stage??"", egfr_2021:ev.egfr_2021??"", cg_crcl:ev.cg_crcl??"", flags:(ev.flags||[]).join(" | ")});
+        html += `<tr>
+          <td><strong>${r.patient_id || "-"}</strong></td>
+          <td>${ev.r_value ?? "-"} (${ev.pattern ?? "-"})</td>
+          <td>${ev.nr_value ?? "-"}</td>
+          <td>${ev.fda_hys ? "Yes" : "No"} / ${ev.nr_hys ? "Yes" : "No"}</td>
+          <td>Stage ${ev.kdigo_stage ?? "-"}</td>
+          <td>${ev.egfr_2021 ?? "-"} / ${ev.cg_crcl ?? "-"}</td>
+          <td>${(ev.flags || []).join("; ") || "None"}</td>
+        </tr>`;
+      });
+      html += `</tbody></table>`;
+      document.getElementById("cohort-summary").innerHTML = `
+        <div class="metrics-grid">
+          <div class="metric-box"><div class="metric-label">Total Patients</div><div class="metric-val">${rows.length}</div></div>
+          <div class="metric-box"><div class="metric-label">EASL DILI Cases</div><div class="metric-val">${diliCases}</div></div>
+          <div class="metric-box"><div class="metric-label">FDA / nR Hy's Law</div><div class="metric-val">${fdaHys} / ${nrHys}</div></div>
+          <div class="metric-box"><div class="metric-label">KDIGO AKI Cases</div><div class="metric-val">${akiCases}</div></div>
+        </div>`;
+      document.getElementById("cohort-table").innerHTML = html;
+      const keys = Object.keys(outRows[0]);
+      lastCohortCsv = [keys.join(","), ...outRows.map(o => keys.map(k => `"${String(o[k]).replace(/"/g,'""')}"`).join(","))].join("\n");
+      document.getElementById("download-csv-btn").classList.remove("hidden");
+    }
+
+    function runDemoCohort() { processCohortText(SAMPLE_CSV); }
+    function handleCsvUpload(e) {
+      const f = e.target.files[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = ev => processCohortText(ev.target.result);
+      reader.readAsText(f);
+    }
+    function downloadAnnotatedCsv() {
+      const blob = new Blob([lastCohortCsv], {type: "text/csv;charset=utf-8;"});
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "dili_diki_annotated_cohort.csv";
+      a.click();
+    }
+
+    computeSingle();
+  </script>
+</body>
+</html>
