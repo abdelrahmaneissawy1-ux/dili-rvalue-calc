@@ -1,0 +1,7 @@
+patient_id,age,sex,weight_kg,height_cm,alt,alt_uln,alp,alp_uln,ast,ast_uln,tbl,tbl_uln,scr_baseline,scr_current,within_48h,medications
+PT-001,46,M,78,176,560,40,144,120,440,40,3.6,1.2,0.90,0.95,true,isoniazid;rifampicin;pyrazinamide
+PT-002,54,F,68,162,160,40,252,120,480,40,3.0,1.2,0.80,0.88,true,valproate;paracetamol
+PT-003,63,M,84,174,92,40,420,120,78,40,4.2,1.2,1.00,1.08,true,augmentin
+PT-004,69,F,72,160,28,40,96,120,26,40,0.8,1.2,0.85,2.05,true,ibuprofen;ramipril;furosemide
+PT-005,58,M,82,178,220,40,216,120,190,40,1.8,1.2,1.00,1.65,true,vancomycin;tazocin;fluconazole
+PT-006,41,F,64,165,24,40,80,120,22,40,0.7,1.2,0.75,0.78,true,amlodipine
