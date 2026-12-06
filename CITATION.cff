@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use dili-rvalue-calc in clinical research or pharmacovigilance workflows, please cite it using this metadata."
+title: "dili-rvalue-calc: Biochemical Phenotyping and Regimen Burden Calculator for Drug-Induced Liver and Kidney Injury"
+version: 0.1.0
+date-released: "2026-12-06"
+license: MIT
+repository-code: "https://github.com/abdelrahmaneissawy1-ux/dili-rvalue-calc"
+authors:
+  - family-names: "Eissawy"
+    given-names: "Abdelrahman Ibrahim"
+    affiliation: "Faculty of Pharmacy, Alamein International University, Egypt"
+keywords:
+  - drug-induced liver injury
+  - acute kidney injury
+  - pharmacovigilance
+  - clinical pharmacy
+  - Hy's Law
+  - KDIGO
