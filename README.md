@@ -3,6 +3,7 @@
 [![CI](https://github.com/abdelrahmaneissawy1-ux/dili-rvalue-calc/actions/workflows/ci.yml/badge.svg)](https://github.com/abdelrahmaneissawy1-ux/dili-rvalue-calc/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-3776AB.svg)](pyproject.toml)
+[![DOI](https://zenodo.org/badge/github/1485255228.svg)](https://doi.org/10.5281/zenodo.24881931)
 
 `dili-rvalue-calc` is a zero-dependency Python library and command-line tool for biochemical phenotyping of drug-induced liver injury (DILI), KDIGO staging of drug-induced kidney injury (DIKI), adult glomerular filtration estimation, and inpatient hepatotoxic/nephrotoxic medication burden screening.
 
